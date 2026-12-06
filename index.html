@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Manifest</title>
+<meta name="description" content="Manifest: afirmações, diário, vision board e manifestações para cultivar o autoconceito.">
+<meta name="theme-color" content="#A78BFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--w:#fff;--li:#F3EEFF;--la:#E8DEFF;--p:#A78BFA;--pd:#7355B5;--g:#6E6390;--bg:#FFFFFF;--tx:#5B4A86;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
@@ -101,6 +104,8 @@ main{padding-top:3.6rem}
 </head>
 <body>
 <div id="root"></div><div id="toast"></div><div class="thm" role="group" aria-label="Tema"><button data-t="light" aria-label="Modo claro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-t="dark" aria-label="Modo escuro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -142,7 +147,7 @@ let U=null,S=null,P='inicio',aff={cat:'Todas',off:0},dsel=null,q='',bsel=null,ms
 const blank=()=>({name:'',photo:'',fav:[],read:[],custom:[],routine:[],diary:[],boards:[],tech:{},real:{},self:{},traits:[],act:[]});
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function toast(m){const t=$('#toast');t.textContent='✦  '+m;t.classList.add('s');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('s'),1800)}
-function save(){sv('mf:d:'+U,S)}
+function save(){queueSync()}
 function mark(){const t=today();if(!S.act.includes(t)){S.act.push(t)}save()}
 function streak(){let n=0,d=new Date();if(!S.act.includes(today()))d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.act.includes(k)){n++;d.setDate(d.getDate()-1)}else return n}}
 const dayIdx=()=>Math.floor(Date.now()/864e5);
@@ -194,7 +199,7 @@ chat(){return `<div class="chat"><div id="cw">${cw()}</div><div class="comp"><bu
 autoconceito(){const T=S.traits;return `<h1>Autoconceito</h1><div class="card hero"><h3>O que é autoconceito?</h3><p style="font-size:1rem">É a imagem que você tem de si mesma: o que acredita sobre quem você é, o que merece e do que é capaz. Ela se forma com experiências e pensamentos repetidos, e pode ser cultivada com mais gentileza, intenção e prática.</p></div>${SELFQ.map((x,i)=>`<div class="card"><h3>${x}</h3><textarea data-s="self.q${i}" style="min-height:90px" placeholder="Escreva sem pressa…">${esc(S.self['q'+i]||'')}</textarea></div>`).join('')}<div class="card"><h3>Características que quero desenvolver</h3><div class="row">${T.map((t,i)=>`<button class="chip on" data-a="tdel" data-i="${i}">${esc(t)} ×</button>`).join('')||'<span class="mut">Nenhuma ainda.</span>'}</div><div class="row" style="margin-top:.7rem"><input id="tr" placeholder="Ex.: coragem, calma, disciplina" style="flex:1"><button data-a="tadd">Adicionar</button></div></div><div class="card"><h3>Como construir uma percepção positiva de si</h3><p>Observe como você fala consigo. Troque a crítica por curiosidade. Registre pequenas vitórias. Escolha afirmações em que você consiga acreditar e repita-as junto de ações coerentes.</p></div>`},
 progresso(){const n=Object.values(S.tech).filter(t=>t.done).length,gd=REAL.reduce((a,_,k)=>a+((S.real['c'+k]||{}).g||[]).filter(o=>o.d).length,0),s=streak();
 return `<h1>Progresso</h1><p class="mut">Um retrato gentil da sua constância. Aqui não existe certo ou errado, só o seu ritmo.</p><div class="card hero"><h3>${s?s+' dia(s) em sequência':'Recomeçar é sempre bem-vindo'}</h3><p style="font-size:1rem">${s?'Que bom ter você aqui. O ritmo é seu.':'Sem pressa e sem culpa: cada dia em que você volta já conta.'}</p></div><div class="grid">${[['Dias de atividade',S.act.length],['Afirmações favoritas',S.fav.length],['Técnicas realizadas',n],['Objetivos concluídos',gd],['Manifestações realizadas',(S.man||[]).filter(x=>x.st==='r').length]].map(x=>`<div class="card"><p class="mut sm">${x[0]}</p><h2>${x[1]}</h2></div>`).join('')}</div><div class="card"><h3>Constância no mês</h3><div class="ring" style="--v:${Math.round(S.act.filter(d=>d.startsWith(today().slice(0,7))).length/new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()*100)}"><b>${S.act.filter(d=>d.startsWith(today().slice(0,7))).length} dias</b></div></div><div class="card"><h3>Histórico</h3>${S.act.length?S.act.slice().sort().reverse().slice(0,15).map(d=>`<div class="ent">Atividade em ${br(d)}</div>`).join(''):'<div class="empty">Seus dias de atividade aparecerão aqui.</div>'}</div>`},
-config(){return `<h1>Configurações</h1><div class="card"><div class="row">${S.photo?`<img class="avatar" src="${S.photo}" alt="Foto de perfil">`:'<div class="avatar"></div>'}<label class="chip" style="background:var(--la);border-radius:14px;padding:.6em 1.1em;cursor:pointer;color:var(--pd)">Escolher foto<input id="ph" type="file" accept="image/*" hidden></label></div><p></p><label>Seu nome<input data-s="name" value="${esc(S.name)}"></label><p class="mut sm">Conta: ${esc(U)}<br>Armazenamento: ${Math.round(JSON.stringify(S).length/1024)} KB de cerca de 5000 KB</p></div><div class="card"><div class="row"><button data-a="exp">Backup dos meus dados</button><button data-a="out">Sair</button><button class="gh" data-a="delacc" style="color:#B3395F">Excluir conta</button></div><p class="mut sm" style="margin-top:.8rem">Nesta versão inicial, os dados ficam salvos neste navegador, de forma privada para cada conta.</p></div>`}};
+config(){return `<h1>Configurações</h1><div class="card"><div class="row">${S.photo?`<img class="avatar" src="${S.photo}" alt="Foto de perfil">`:'<div class="avatar"></div>'}<label class="chip" style="background:var(--la);border-radius:14px;padding:.6em 1.1em;cursor:pointer;color:var(--pd)">Escolher foto<input id="ph" type="file" accept="image/*" hidden></label></div><p></p><label>Seu nome<input data-s="name" value="${esc(S.name)}"></label><p class="mut sm">Conta: ${esc(U)}<br>Nuvem: <span id="sst">${esc(STX)}</span></p></div><div class="card"><div class="row"><button data-a="exp">Backup dos meus dados</button><button data-a="out">Sair</button><button class="gh" data-a="delacc" style="color:#B3395F">Excluir conta</button></div><p class="mut sm" style="margin-top:.8rem">Seus dados ficam salvos na sua conta, na nuvem, e acompanham você em qualquer aparelho.</p></div>`}};
 function theme(t){t=t==='dark'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('mf:theme',t)}catch(e){}document.querySelectorAll('.thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
 (()=>{let t='light';try{t=localStorage.getItem('mf:theme')||'light'}catch(e){}theme(t)})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)theme(b.dataset.t)});
@@ -250,7 +255,7 @@ share:i=>{const t=byId(i).t;navigator.share?navigator.share({text:t}).catch(()=>
 rand:()=>{const l=allAff();aff.one=l[Math.floor(Math.random()*l.length)].id;draw()},cat:i=>{aff.cat=i;draw()},
 addaff:()=>{const v=$('#na').value.trim();if(!v)return toast('Escreva sua afirmação');S.custom.push({id:'u'+Date.now(),t:v});mark();aff.cat='Minhas';draw();toast('Afirmação criada')},
 delaff:i=>{S.custom=S.custom.filter(x=>x.id!==i);S.fav=S.fav.filter(x=>x!==i);S.routine=S.routine.filter(x=>x!==i);save();draw()},
-dnew:i=>{const e={id:'d'+Date.now(),t:i==='Diário livre'?'':i,b:TPL[i],d:today(),u:Date.now(),f:false};S.diary.push(e);dsel=e.id;mark();draw()},
+dnew:i=>{const e={id:'d'+Date.now(),t:i==='Diário livre'?'':i,b:TPL[i],d:today(),u:Date.now(),f:false,k:{'Carta ao Universo':'carta','Diário de Gratidão':'gratidao','Roteiro da Minha Vida':'roteiro','Minha Nova Realidade':'realidade'}[i]||'livre'};S.diary.push(e);dsel=e.id;mark();draw()},
 dopen:i=>{dsel=i;draw()},dback:()=>{dsel=null;draw()},dfav:()=>{const e=S.diary.find(x=>x.id===dsel);e.f=!e.f;save();draw()},
 ddel:()=>ask('Excluir esta entrada? Isso não pode ser desfeito.',()=>{S.diary=S.diary.filter(x=>x.id!==dsel);dsel=null;save();draw();toast('Entrada excluída')}),
 bnew:()=>{const n=$('#bn').value.trim();if(!n)return toast('Dê um nome ao quadro');const b={id:'b'+Date.now(),n,c:$('#bc').value,bg:'#F3EEFF',items:[]};S.boards.push(b);bsel=b.id;mark();draw()},
@@ -267,22 +272,108 @@ gchk:i=>{const[k,j]=i.split(':');S.real['c'+k].g[j].d=!S.real['c'+k].g[j].d;mark
 gdel:i=>{const[k,j]=i.split(':');S.real['c'+k].g.splice(j,1);save();draw()},
 tadd:()=>{const v=$('#tr').value.trim();if(!v)return;S.traits.push(v);mark();draw()},tdel:i=>{S.traits.splice(i,1);save();draw()},
 exp:()=>{const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dlg" role="dialog" aria-modal="true" style="max-width:480px"><p>Copie este texto e guarde em local seguro para ter um backup.</p><textarea id="ex" readonly style="min-height:160px"></textarea><div class="row" style="margin-top:1rem"><button data-x="n">Fechar</button><button class="pr" data-x="y">Copiar</button></div></div>';document.body.appendChild(o);const ta=o.querySelector('#ex');ta.value=JSON.stringify(S);o.onclick=e=>{const x=e.target.dataset.x;if(x==='n'||e.target===o)o.remove();else if(x==='y'){ta.select();navigator.clipboard.writeText(ta.value).then(()=>toast('Backup copiado'),()=>toast('Selecione o texto e copie'))}}},
-out:()=>{sessionStorage.removeItem('mf:s');U=null;S=null;authView()},
-delacc:()=>ask('Excluir sua conta e todos os dados? Isso não pode ser desfeito.',()=>{const us=ld('mf:users',{});delete us[U];sv('mf:users',us);const rc=ld('mf:rc',{});delete rc[U];sv('mf:rc',rc);try{localStorage.removeItem('mf:d:'+U)}catch(e){}A.out()})};
+out:async()=>{await syncNow();try{await SB.auth.signOut()}catch(e){}U=UID=S=null;SNAP={};authView()},
+delacc:()=>ask('Excluir sua conta e todos os dados? Isso não pode ser desfeito.',async()=>{try{const {error}=await SB.rpc('delete_my_account');if(error)throw error}catch(e){return toast('Não foi possível excluir a conta agora. Tente de novo.')}try{await SB.auth.signOut()}catch(e){}U=UID=S=null;SNAP={};authView()})};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ci'){e.preventDefault();sendMsg()}if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.a==='cday'){e.preventDefault();A.cday(e.target.dataset.i)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]&&t.type!=='checkbox')A[t.dataset.a](t.dataset.i)});
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('ri')){const k=t.dataset.k;img({target:t},u=>{const r=S.real['c'+k]=S.real['c'+k]||{};(r.imgs=r.imgs||[]).push(u);mark();draw()},700);return}if(t.type==='checkbox'&&t.dataset.a)A[t.dataset.a](t.dataset.i)});
 document.addEventListener('input',e=>{const p=e.target.dataset.s;if(!p||!S)return;let o=S,k=p.split('.');if(k[0]==='e'){o=S.diary.find(x=>x.id===dsel);o[k[1]]=e.target.value;o.u=Date.now()}else if(k[0]==='m'){const m=S.man.find(x=>x.id===msel);if(m)m[k[1]]=e.target.value}else{const l=k.pop();for(const x of k)o=o[x]=o[x]||{};o[l]=e.target.value}clearTimeout(tmr);tmr=setTimeout(()=>{mark()},400)});
 addEventListener('hashchange',()=>{const h=(x=>({progresso:'perfil',config:'perfil',chat:'inicio'}[x]||x))(location.hash.slice(1));if(S&&V[h]){P=h;dsel=null;bsel=null;msel=null;shell();scrollTo(0,0)}});
-function authView(mode='in'){$('#root').innerHTML=`<div class="auth"><div class="card"><div class="orb"></div><h1 style="color:var(--pd);text-align:center;margin-bottom:0">Manifest</h1><p class="tag">sua realidade começa aqui</p><p class="mut">${mode==='up'?'Crie sua conta para guardar sua jornada.':mode==='fg'?'Informe seu e-mail e escolha uma nova senha.':'Entre para continuar sua jornada.'}</p>${mode==='up'?'<input id="an" placeholder="Seu nome">':''}${mode==='fg'?'<input id="ar" placeholder="Código de recuperação" autocomplete="off">':''}<input id="ae" type="email" placeholder="E-mail" autocomplete="email"><input id="ap" type="password" placeholder="${mode==='fg'?'Nova senha':'Senha (mín. 6 caracteres)'}" autocomplete="current-password"><button class="pr" style="width:100%" id="ab">${mode==='up'?'Criar conta':mode==='fg'?'Redefinir senha':'Entrar'}</button><p class="sm" style="margin-top:1rem">${mode==='in'?'<a href="#" data-m="up">Criar conta</a> · <a href="#" data-m="fg">Esqueci a senha</a>':'<a href="#" data-m="in">Voltar para entrar</a>'}</p><p class="mut sm">Seus registros ficam privados e salvos neste navegador.</p></div></div>`;
+/*SYNC-START*/
+const TB={profiles:{k:'id'},affirmations:{k:'id'},diary_entries:{k:'id'},goals:{k:'key'},reality:{k:'key'},manifestations:{k:'id'},vision_boards:{k:'id'},technique_progress:{k:'technique_id'},activity_days:{k:'day'},mood_logs:{k:'day'},self_concept:{k:'key'}};
+function rowsOf(){const R={},a={};
+const put=(id,o)=>{a[id]=Object.assign(a[id]||{id,text:'',category:'',is_custom:false,is_favorite:false,is_read:false,in_routine:false},o)};
+S.custom.forEach(c=>put(c.id,{text:c.t,category:'Minhas',is_custom:true}));S.fav.forEach(i=>put(i,{is_favorite:true}));S.read.forEach(i=>put(i,{is_read:true}));S.routine.forEach(i=>put(i,{in_routine:true}));
+R.profiles=[{id:UID,name:S.name||'',photo:S.photo||null}];
+R.affirmations=Object.values(a);
+R.diary_entries=S.diary.map(e=>({id:e.id,title:e.t||'',body:e.b||'',kind:e.k||'',entry_date:e.d,updated_ms:e.u||0,is_favorite:!!e.f}));
+R.goals=[];REAL.forEach((_,k)=>((S.real['c'+k]||{}).g||[]).forEach((o,j)=>R.goals.push({key:'c'+k+'_'+j,category_index:k,position:j,text:o.t,done:!!o.d})));
+R.reality=[];if(S.real.ideal)R.reality.push({key:'ideal',content:S.real.ideal,images:[]});
+REAL.forEach((_,k)=>{const r=S.real['c'+k]||{};if(r.t||(r.imgs||[]).length)R.reality.push({key:'c'+k,content:r.t||'',images:r.imgs||[]})});
+R.manifestations=(S.man||[]).map(m=>({id:m.id,title:m.t,category:m.c,status:m.st,started_on:m.d,realized_on:m.rd||null,description:m.desc||'',feeling:m.feel||'',affirmation:m.aff||'',images:m.imgs||[],links:m.links||[],memories:m.mem||[]}));
+R.vision_boards=S.boards.map(b=>({id:b.id,name:b.n,category:b.c,bg:b.bg,items:b.items}));
+R.technique_progress=Object.entries(S.tech).filter(([_,d])=>d&&(d.reps||d.note||d.fav||d.done)).map(([id,d])=>({technique_id:id,reps:d.reps||0,note:d.note||'',is_favorite:!!d.fav,is_done:!!d.done}));
+R.activity_days=S.act.map(day=>({day}));
+R.mood_logs=Object.entries(S.mood||{}).filter(([_,v])=>v&&v.length).map(([day,v])=>({day,moods:v}));
+R.self_concept=Object.entries(S.self).filter(([_,v])=>v).map(([key,v])=>({key,value:v}));
+if(S.traits.length)R.self_concept.push({key:'traits',value:S.traits});
+return R}
+function fromRows(D){const s=blank();
+const p=(D.profiles||[])[0];if(p){s.name=p.name||'';s.photo=p.photo||''}
+(D.affirmations||[]).forEach(r=>{if(r.is_custom)s.custom.push({id:r.id,t:r.text});if(r.is_favorite)s.fav.push(r.id);if(r.is_read)s.read.push(r.id);if(r.in_routine)s.routine.push(r.id)});
+s.diary=(D.diary_entries||[]).map(r=>({id:r.id,t:r.title,b:r.body,k:r.kind,d:r.entry_date,u:Number(r.updated_ms),f:r.is_favorite}));
+(D.goals||[]).slice().sort((x,y)=>x.position-y.position).forEach(r=>{const c=s.real['c'+r.category_index]=s.real['c'+r.category_index]||{};(c.g=c.g||[]).push({t:r.text,d:r.done})});
+(D.reality||[]).forEach(r=>{if(r.key==='ideal')s.real.ideal=r.content;else{const c=s.real[r.key]=s.real[r.key]||{};c.t=r.content;c.imgs=r.images||[]}});
+s.man=(D.manifestations||[]).map(r=>({id:r.id,t:r.title,c:r.category,st:r.status,d:r.started_on,rd:r.realized_on||'',desc:r.description,feel:r.feeling,aff:r.affirmation,imgs:r.images||[],links:r.links||[],mem:r.memories||[]}));
+s.boards=(D.vision_boards||[]).map(r=>({id:r.id,n:r.name,c:r.category,bg:r.bg,items:r.items||[]}));
+(D.technique_progress||[]).forEach(r=>{s.tech[r.technique_id]={reps:r.reps,note:r.note,fav:r.is_favorite,done:r.is_done}});
+s.act=(D.activity_days||[]).map(r=>r.day);
+s.mood={};(D.mood_logs||[]).forEach(r=>{s.mood[r.day]=r.moods||[]});
+(D.self_concept||[]).forEach(r=>{if(r.key==='traits')s.traits=r.value||[];else s.self[r.key]=r.value});
+return s}
+/*SYNC-END*/
+const MCF=window.MANIFEST_CONFIG||{};
+const SB=(window.supabase&&MCF.supabaseUrl&&MCF.supabaseKey)?window.supabase.createClient(MCF.supabaseUrl,MCF.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null;
+const REC=/type=recovery/.test(location.hash);
+let UID=null,SNAP={},syt,syncing=false,again=false,dirty=false,STX='Dados salvos na nuvem';
+function setSt(t){STX=t;const e=$('#sst');if(e)e.textContent=t}
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+function snapAll(){const R=rowsOf();SNAP={};Object.keys(TB).forEach(t=>{SNAP[t]={};(R[t]||[]).forEach(r=>SNAP[t][r[TB[t].k]]=JSON.stringify(r))})}
+function queueSync(){if(!SB||!UID||!S)return;dirty=true;setSt('Salvando…');clearTimeout(syt);syt=setTimeout(syncNow,700)}
+async function syncNow(){if(!SB||!UID||!S)return true;clearTimeout(syt);if(syncing){again=true;return false}syncing=true;let ok=true;
+try{const R=rowsOf();
+for(const t of Object.keys(TB)){const k=TB[t].k,cur={};(R[t]||[]).forEach(r=>cur[r[k]]=r);
+const ch=Object.keys(cur).filter(x=>SNAP[t][x]!==JSON.stringify(cur[x])).map(x=>cur[x]);
+for(const part of chunk(ch,20)){const rows=part.map(r=>t==='profiles'?r:Object.assign({user_id:UID},r));const {error}=await SB.from(t).upsert(rows,{onConflict:t==='profiles'?'id':'user_id,'+k});if(error)throw error;part.forEach(r=>SNAP[t][r[k]]=JSON.stringify(r))}
+if(t!=='profiles'){const del=Object.keys(SNAP[t]).filter(x=>!(x in cur));for(const part of chunk(del,50)){const {error}=await SB.from(t).delete().eq('user_id',UID).in(k,part);if(error)throw error;part.forEach(x=>delete SNAP[t][x])}}}
+dirty=false;setSt('Dados salvos na nuvem')}catch(e){console.error(e);ok=false;setSt('Não foi possível salvar. Tentando de novo…');clearTimeout(syt);syt=setTimeout(syncNow,6000)}
+syncing=false;if(again){again=false;queueSync()}return ok}
+async function fetchAll(t){const k=TB[t].k,out=[];for(let f=0;;f+=1000){const {data,error}=await SB.from(t).select('*').order(k).range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+async function loadAll(){const D={};await Promise.all(Object.keys(TB).map(async t=>{D[t]=await fetchAll(t)}));return D}
+async function refreshCloud(){if(document.querySelector('.ov'))return;try{const D=await loadAll(),c=S.chat;S=fromRows(D);if(c)S.chat=c;snapAll();draw()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)syncNow()}else if(S&&UID&&!dirty&&!syncing)refreshCloud()});
+addEventListener('pagehide',()=>{if(dirty)syncNow()});
+const EM={'Invalid login credentials':'E-mail ou senha incorretos','Email not confirmed':'Confirme seu e-mail pelo link que enviamos antes de entrar.','User already registered':'Este e-mail já tem conta'};
+const errT=e=>{const m=(e&&e.message)||'';if(EM[m])return EM[m];if(/rate limit|too many/i.test(m))return 'Muitas tentativas. Aguarde um pouco e tente de novo.';if(/password/i.test(m)&&/least|short|weak|characters/i.test(m))return 'Escolha uma senha mais forte (mínimo 6 caracteres).';if(/network|fetch/i.test(m))return 'Sem conexão. Verifique a internet.';return 'Algo deu errado. Tente de novo.'};
+function loading(){$('#root').innerHTML='<div class="auth"><div class="card"><div class="orb"></div><p class="tag">carregando…</p></div></div>'}
+function authView(mode='in',info=''){
+const T={in:'Entre para continuar sua jornada.',up:'Crie sua conta para guardar sua jornada.',fg:'Informe seu e-mail para receber o link de redefinição.',reset:'Escolha sua nova senha.',ok:info,cfg:'Configuração pendente: defina SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY no Vercel (ou no arquivo .env) e publique novamente.',err:'Não foi possível carregar seus dados agora. Verifique a conexão e tente de novo.'};
+const f=mode==='up'?'<input id="an" placeholder="Seu nome" autocomplete="name">':'';
+const em=(mode==='in'||mode==='up'||mode==='fg')?'<input id="ae" type="email" placeholder="E-mail" autocomplete="email">':'';
+const pw=(mode==='in'||mode==='up')?'<input id="ap" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="'+(mode==='up'?'new-password':'current-password')+'">':mode==='reset'?'<input id="ap" type="password" placeholder="Nova senha (mín. 6 caracteres)" autocomplete="new-password"><input id="ap2" type="password" placeholder="Repita a nova senha" autocomplete="new-password">':'';
+const bt={in:'Entrar',up:'Criar conta',fg:'Enviar link',reset:'Salvar nova senha',ok:'Voltar para entrar',cfg:'',err:'Tentar de novo'}[mode];
+const ln=mode==='in'?'<a href="#" data-m="up">Criar conta</a> · <a href="#" data-m="fg">Esqueci a senha</a>':(mode==='ok'||mode==='cfg'||mode==='err')?'':'<a href="#" data-m="in">Voltar para entrar</a>';
+$('#root').innerHTML=`<div class="auth"><div class="card"><div class="orb"></div><h1 style="color:var(--pd);text-align:center;margin-bottom:0">Manifest</h1><p class="tag">sua realidade começa aqui</p><p class="mut">${esc(T[mode])}</p>${f}${em}${pw}${bt?`<button class="pr" style="width:100%" id="ab">${bt}</button>`:''}<p class="sm" style="margin-top:1rem">${ln}</p><p class="mut sm">Seus registros ficam salvos na sua conta e acompanham você em qualquer aparelho.</p></div></div>`;
 document.querySelectorAll('[data-m]').forEach(a=>a.onclick=e=>{e.preventDefault();authView(a.dataset.m)});
-$('#ab').onclick=async()=>{const em=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value,us=ld('mf:users',{});if(!/^\S+@\S+\.\S+$/.test(em))return toast('Digite um e-mail válido');if(pw.length<6)return toast('A senha precisa de 6 caracteres ou mais');const h=await sha(pw+em);
-if(mode==='up'){if(us[em])return toast('Este e-mail já tem conta');us[em]=h;sv('mf:users',us);const d=blank();d.name=$('#an').value.trim();sv('mf:d:'+em,d);const code=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join(''),rc=ld('mf:rc',{});rc[em]=await sha(code+em);sv('mf:rc',rc);note('Guarde seu código de recuperação: '+code+'. Ele é a única forma de redefinir a senha.',()=>enter(em))}
-else if(mode==='fg'){if(!us[em])return toast('E-mail não encontrado');const rc=ld('mf:rc',{});if(!rc[em]||rc[em]!==await sha(($('#ar').value||'').trim().toUpperCase()+em))return toast('Código de recuperação incorreto');us[em]=h;sv('mf:users',us);toast('Senha redefinida');authView()}
-else{if(us[em]!==h)return toast('E-mail ou senha incorretos');enter(em)}}}
-function enter(em){U=em;S=Object.assign(blank(),ld('mf:d:'+em,{}));try{sessionStorage.setItem('mf:s',em)}catch(e){}const h=(x=>({progresso:'perfil',config:'perfil',chat:'inicio'}[x]||x))(location.hash.slice(1));P=V[h]?h:'inicio';mark();shell()}
-const s0=(()=>{try{return sessionStorage.getItem('mf:s')}catch(e){return null}})();
-if(s0&&ld('mf:d:'+s0,null))enter(s0);else authView();
+const b=$('#ab');if(!b)return;
+const go=async()=>{if(b.disabled)return;if(mode==='ok')return authView('in');if(mode==='err')return location.reload();
+const e1=(($('#ae')||{}).value||'').trim().toLowerCase(),pw1=($('#ap')||{}).value||'';
+if(mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(e1))return toast('Digite um e-mail válido');
+if(mode!=='fg'&&pw1.length<6)return toast('A senha precisa de 6 caracteres ou mais');
+b.disabled=true;
+try{
+if(mode==='up'){const nm=$('#an').value.trim();if(!nm){b.disabled=false;return toast('Digite seu nome')}
+const {data,error}=await SB.auth.signUp({email:e1,password:pw1,options:{data:{name:nm},emailRedirectTo:location.origin}});if(error)throw error;
+if(data.user&&data.user.identities&&!data.user.identities.length){b.disabled=false;return toast('Este e-mail já tem conta')}
+if(data.session)return enter(data.user);authView('ok','Enviamos um link de confirmação para o seu e-mail. Depois de confirmar, volte aqui e entre.')}
+else if(mode==='in'){const {data,error}=await SB.auth.signInWithPassword({email:e1,password:pw1});if(error)throw error;return enter(data.user)}
+else if(mode==='fg'){const {error}=await SB.auth.resetPasswordForEmail(e1,{redirectTo:location.origin});if(error)throw error;authView('ok','Se este e-mail tiver conta, enviamos um link para redefinir a senha.')}
+else if(mode==='reset'){if(pw1!==$('#ap2').value){b.disabled=false;return toast('As senhas não são iguais')}const {error}=await SB.auth.updateUser({password:pw1});if(error)throw error;history.replaceState(null,'',location.pathname);const {data}=await SB.auth.getSession();toast('Senha atualizada');if(data.session)enter(data.session.user);else authView()}
+}catch(err){b.disabled=false;toast(errT(err))}};
+b.onclick=go;document.querySelectorAll('.auth input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()})}
+async function enter(user){UID=user.id;U=user.email;loading();let D;
+try{D=await loadAll()}catch(e){console.error(e);UID=null;return authView('err')}
+const meta=(user.user_metadata||{}),empty=Object.keys(TB).every(t=>t==='profiles'||!(D[t]||[]).length);
+let mig=null;if(empty){const lo=ld('mf:d:'+user.email,null);if(lo&&(lo.diary||[]).concat(lo.man||[],lo.boards||[],lo.act||[],lo.fav||[]).length)mig=lo}
+S=mig?Object.assign(blank(),mig):fromRows(D);if(!S.name)S.name=meta.name||'';
+SNAP={};if(!mig)snapAll();
+const h=(x=>({progresso:'perfil',config:'perfil',chat:'inicio'}[x]||x))(location.hash.slice(1));P=V[h]?h:'inicio';mark();shell();
+if(mig)syncNow().then(ok=>{if(ok){try{localStorage.removeItem('mf:d:'+user.email)}catch(e){}toast('Seus dados deste navegador foram enviados para a nuvem')}})}
+async function boot(){if(!SB)return authView('cfg');
+SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')authView('reset');else if(ev==='SIGNED_OUT'&&S){U=UID=S=null;authView()}});
+let ses=null;try{ses=(await SB.auth.getSession()).data.session}catch(e){}
+if(REC&&ses)return authView('reset');if(ses)enter(ses.user);else authView()}
+boot();
 </script>
 </body>
 </html>

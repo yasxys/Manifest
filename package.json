@@ -1,0 +1,22 @@
+{
+  "name": "manifest-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Manifest: afirmações, diário, vision board e manifestações, com contas e dados na nuvem (Supabase).",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && serve dist -l 3000",
+    "start": "npm run build && serve dist -l 3000",
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && serve dist -l 3000"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.58.0"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
