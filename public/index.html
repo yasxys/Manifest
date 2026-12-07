@@ -391,7 +391,7 @@ const ge=$('#guest-entry');if(ge)ge.onclick=guestWarning;
 const b=$('#ab');if(!b)return;let submitting=false;
 const go=async()=>{if(submitting||b.disabled)return;if(mode==='ok')return authView('in');if(mode==='err')return location.reload();
 const e1=(($('#ae')||{}).value||'').trim().toLowerCase(),pw1=($('#ap')||{}).value||'';
-if(mode!=='reset'&&!/^\\S+@\\S+\\.\\S+$/.test(e1))return toast('Digite um e-mail válido');
+if(mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(e1))return toast('Digite um e-mail válido');
 if(mode!=='fg'&&pw1.length<6)return toast('A senha precisa de 6 caracteres ou mais');
 b.disabled=true;submitting=true;
 try{
